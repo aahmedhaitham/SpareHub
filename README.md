@@ -2,8 +2,6 @@
 
 **Car Spare Parts E-Commerce Website**
 
-CSC3101 — Web and Network Programming
-
 SpareHub is a full-stack e-commerce platform designed to simplify the process of finding and purchasing vehicle spare parts. Customers can browse a searchable catalog, filter parts by vehicle compatibility, manage a shopping cart and place orders. Sellers can publish their own listings and review orders for their products. An administration dashboard supports account, inventory and order management.
 
 ## Project objectives
@@ -12,7 +10,7 @@ SpareHub is a full-stack e-commerce platform designed to simplify the process of
 - Simplify product discovery through category, brand and model filters.
 - Implement secure registration, authentication and role-based authorization.
 - Support the complete order lifecycle, from checkout to delivery.
-- Demonstrate client–server communication, RESTful API design and persistent database operations using the CSC3101 technology stack.
+- Demonstrate client–server communication, RESTful API design and persistent database operations using a full-stack JavaScript architecture.
 
 ## Key features
 
@@ -145,9 +143,5 @@ Database initialization has been verified on MongoDB Atlas, including successful
 - Removing a seller hides their listings while preserving historical order records; administrator accounts cannot be removed through the dashboard.
 - Order prices and stock availability are validated on the server.
 - Database credentials and signing secrets are maintained outside version control.
-- The platform uses cash on delivery for academic demonstration. No card payment processing is implemented.
+- The platform uses cash on delivery. No card payment processing is implemented.
 - Product compatibility, pricing and inventory are illustrative sample data.
-
----
-
-Academic project developed for **CSC3101 — Web and Network Programming**.
