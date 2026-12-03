@@ -1,101 +1,146 @@
-# SpareHub — CSC3101 Web and Network Programming
+# SpareHub
 
-A full-stack car spare-parts e-commerce project. This is a separate university adaptation of the team's NTI project: its Angular frontend has been replaced by a responsive vanilla JavaScript storefront, and the Express/Mongoose backend has been adapted to coursework requirements.
+**Car Spare Parts E-Commerce Website**
 
-## Features
-- Customer registration, login and logout; bcrypt password hashes and JWT authentication.
-- Browse, search, filter by category, vehicle make/model and sort by price or name.
-- Product details and stock availability; shopping cart with quantity controls.
-- Cash-on-delivery checkout; the server recalculates prices from MongoDB and checks stock.
-- Customer order history and cancellation of pending orders.
-- Admin-only dashboard for product creation, editing, catalog removal and order status management.
-- MongoDB transactions protect stock and order consistency. Cancelled orders restore stock.
+CSC3101 — Web and Network Programming
+
+SpareHub is a full-stack e-commerce platform designed to simplify the process of finding and purchasing vehicle spare parts. Customers can browse a searchable catalog, filter parts by vehicle compatibility, manage a shopping cart and place orders. An administration dashboard supports product, inventory and order management.
+
+## Project objectives
+
+- Provide a responsive, accessible storefront for browsing automotive spare parts.
+- Simplify product discovery through category, brand and model filters.
+- Implement secure registration, authentication and role-based authorization.
+- Support the complete order lifecycle, from checkout to delivery.
+- Demonstrate client–server communication, RESTful API design and persistent database operations using the CSC3101 technology stack.
+
+## Key features
+
+| Customer | Administrator |
+| --- | --- |
+| Account registration and login | Role-protected dashboard |
+| Product search and vehicle compatibility filters | Create and edit product listings |
+| Product details, pricing and stock availability | Manage prices and inventory |
+| Shopping cart and cash-on-delivery checkout | Remove unavailable listings |
+| Order history and pending-order cancellation | Update order status |
 
 ## Technology stack
-HTML5, CSS3, vanilla JavaScript, Fetch API, JSON, Node.js, Express, REST API, MongoDB Atlas, Mongoose and dotenv. bcryptjs and jsonwebtoken are small supporting authentication packages. No Angular, React, TypeScript or frontend build system.
 
-## Run the project (Windows / VS Code)
+| Layer | Technologies |
+| --- | --- |
+| Frontend | HTML5, CSS3, vanilla JavaScript |
+| Client–server communication | Fetch API, JSON |
+| Backend | Node.js, Express.js |
+| API | REST, HTTP, CRUD operations |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | bcryptjs, JSON Web Tokens (JWT) |
+| Configuration | dotenv |
+| Version control | Git and GitHub |
 
-1. Install Node.js 20 or newer and open the extracted `spareshub` folder in VS Code.
-2. Open the VS Code terminal (PowerShell) and run:
-   ```powershell
-   npm ci
-   Copy-Item .env.example .env
-   ```
-3. Create a MongoDB Atlas cluster (or use an existing **separate test database**). Create a database user, allow your current IP in Network Access, and copy the Node.js driver connection string. Replace the `MONGO_URI` placeholder in `.env`, including the database name `spareshub`. Use URL encoding for special characters in the database password. Atlas supports the transactions required for checkout; a local standalone MongoDB server does not. If running locally, use a replica set.
-4. Generate a random JWT secret:
-   ```powershell
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
-   Paste the result as `JWT_SECRET` in `.env`. Set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` of at least 12 characters. Use new demo credentials, not your personal password.
-5. Seed the catalog and admin account, then start:
-   ```powershell
-   npm run seed
-   npm start
-   ```
-6. Open **http://localhost:5000**. Do not use Live Server: Express serves both the website and the API. Check http://localhost:5000/api/health for database connectivity.
+## System architecture
 
-The seed script inserts nine sample products once and creates an admin if its email is unused. Re-running it does not overwrite catalog prices or stock. Product photos from the original project are retained; examples with no original photo use illustrations. Sample pricing, stock and compatibility data are for demonstration only.
-
-## Demo checklist
-
-1. Show the home page and filter Toyota / Corolla / Brakes.
-2. Register a new buyer account; show that a buyer has no admin dashboard.
-3. Open a product, add it to the cart, change its quantity, then enter demo delivery details and place an order.
-4. Show the saved order and the reduced stock in the catalog.
-5. Sign out, sign in with the configured admin email and password.
-6. Add a product, edit its price and stock, and remove it from the active catalog.
-7. Change a customer's order to processing, then shipped, then delivered.
-8. Return to the customer account and show updated order status.
-9. In Atlas, show persistent records in the products, users and orders collections. Refresh the site to prove persistence. Do not expose secrets or password hashes during the presentation.
-
-## REST API overview
-
-| Method | Route | Access |
-|---|---|---|
-| POST | /api/auth/register | Public (buyer only) |
-| POST | /api/auth/login | Public |
-| GET | /api/auth/me | Signed-in |
-| GET | /api/products | Public; q, category, carMake, carModel, sort |
-| GET | /api/products/filters | Public |
-| GET | /api/products/:id | Public, active products |
-| GET | /api/products/admin | Admin |
-| POST | /api/products | Admin |
-| PATCH | /api/products/:id | Admin |
-| DELETE | /api/products/:id | Admin (soft deletion) |
-| POST | /api/orders | Signed-in |
-| GET | /api/orders | Own orders; all for admin |
-| GET | /api/orders/:id | Owner or admin |
-| PATCH | /api/orders/:id | Admin status update |
-| DELETE | /api/orders/:id | Cancel own pending order; admin can cancel eligible orders |
-| GET | /api/health | Database connection status |
-
-## Structure
-
+```text
+Browser
+  HTML / CSS / JavaScript
+          ↕ Fetch API / JSON
+Node.js + Express REST API
+  Routes / Middleware / Business logic
+          ↕ Mongoose
+MongoDB Atlas
+  Products / Users / Orders
 ```
-public/        HTML, CSS, vanilla JavaScript, images
-models/        Product, User, Order Mongoose schemas
-routes/        Authentication, products, and orders
-middleware/    JWT authentication, admin authorization, error wrapper
-scripts/       Database seed
-tests/         HTTP/model tests and optional real database integration test
-server.js     Express entry point
-.env.example  Configuration template
-               Project report supplied separately
+
+The frontend communicates with the REST API using HTTP requests. Express validates incoming data and applies authentication and authorization middleware. Mongoose defines the data models and manages database operations. MongoDB transactions ensure that stock updates and order creation remain consistent; cancelling an eligible order restores its reserved inventory.
+
+## Project structure
+
+```text
+SpareHub/
+├── public/           # Storefront, styles, scripts and image assets
+├── models/           # Product, User and Order schemas
+├── routes/           # Authentication, catalog and order APIs
+├── middleware/       # Authentication, authorization and error handling
+├── scripts/          # Database initialization
+├── tests/            # Automated tests
+├── server.js         # Express application entry point
+├── package.json      # Dependencies and npm commands
+├── .env.example      # Environment configuration template
+└── README.md
 ```
+
+## Installation and local execution
+
+**Prerequisites:** Node.js 20 or newer, npm, and a MongoDB Atlas cluster (or compatible MongoDB replica set).
+
+```bash
+git clone https://github.com/aahmedhaitham/SpareHub.git
+cd SpareHub
+npm ci
+```
+
+Create a local `.env` file using `.env.example` as a template. Configure the following environment variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Local server port (default: 5000) |
+| `MONGO_URI` | MongoDB connection string for the `spareshub` database |
+| `JWT_SECRET` | Random signing secret of at least 32 characters |
+| `ADMIN_EMAIL` | Initial administrator email |
+| `ADMIN_PASSWORD` | Strong administrator password of at least 12 characters |
+
+Ensure the connecting network is authorized in MongoDB Atlas. Special characters in database passwords must be URL-encoded in the connection string.
+
+Initialize the sample catalog and administrator, then start the application:
+
+```bash
+npm run seed
+npm start
+```
+
+The application is available at **http://localhost:5000**. Express serves both the frontend and backend. The database status endpoint is **http://localhost:5000/api/health**.
+
+The initialization script inserts nine demonstration products without overwriting existing catalog prices or stock, and creates the initial administrator if the configured email is unused.
+
+## REST API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/api/auth/register` | Register a customer |
+| POST | `/api/auth/login` | Authenticate a user |
+| GET | `/api/auth/me` | Retrieve the current user |
+| GET | `/api/products` | Browse, search, filter and sort the catalog |
+| GET | `/api/products/filters` | Retrieve available filter values |
+| GET | `/api/products/:id` | View product details |
+| GET | `/api/products/admin` | Retrieve the full catalog (admin) |
+| POST | `/api/products` | Create a product (admin) |
+| PATCH | `/api/products/:id` | Update a product (admin) |
+| DELETE | `/api/products/:id` | Remove a listing (admin) |
+| POST | `/api/orders` | Place an order |
+| GET | `/api/orders` | Retrieve authorized order records |
+| GET | `/api/orders/:id` | View an authorized order |
+| PATCH | `/api/orders/:id` | Update an order status (admin) |
+| DELETE | `/api/orders/:id` | Cancel an eligible order |
+| GET | `/api/health` | Check database connectivity |
 
 ## Testing
 
-Run `npm test` for HTTP smoke tests and Mongoose model validation. The optional integration test runs only when a MongoDB replica set URI is supplied in `MONGO_TEST_URI`; it creates and deletes a uniquely named **test** database, not your normal app database. Use a disposable test cluster/account with permission to create test databases.
-
-```powershell
-$env:MONGO_TEST_URI="mongodb+srv://<test-user>:<test-password>@<test-cluster>/"
+```bash
 npm test
-Remove-Item Env:MONGO_TEST_URI
 ```
 
-## Security and scope
-The storefront does not process card payments or send emails. Cash on delivery is used for the coursework demo. Never commit `.env`, credentials, test user data or `node_modules`. Clear demo shipping records before sharing a database. JWT is stored in browser sessionStorage and product-cart preferences in localStorage; order records are persisted in MongoDB.
+The test suite covers storefront availability, protected routes, request validation, Mongoose schema validation and database health reporting. An optional integration test can be run with `MONGO_TEST_URI`, pointing to a disposable replica-set test environment that permits creation and deletion of a uniquely named test database.
 
-## GitHub
-This university version is maintained separately from the original NTI repository. Do not commit credentials, personal student information, or the private project report.
+Database initialization has been verified on MongoDB Atlas, including successful creation of the product catalog and administrator record.
+
+## Security and project scope
+
+- Passwords are hashed using bcrypt; authentication is managed using signed JWTs.
+- Product and order administration require administrator authorization.
+- Order prices and stock availability are validated on the server.
+- Database credentials and signing secrets are maintained outside version control.
+- The platform uses cash on delivery for academic demonstration. No card payment processing is implemented.
+- Product compatibility, pricing and inventory are illustrative sample data.
+
+---
+
+Academic project developed for **CSC3101 — Web and Network Programming**.
