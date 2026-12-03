@@ -1,0 +1,1 @@
+{"name":"spareshub-csc3101","version":"1.0.0","private":true,"description":"CSC3101 car spare parts e-commerce project","main":"server.js","scripts":{"start":"node server.js","seed":"node scripts/seed.js","test":"node --test"},"dependencies":{"express":"^4.21.2","mongoose":"^8.5.0","dotenv":"^16.4.5","bcryptjs":"^2.4.3","jsonwebtoken":"^9.0.2"}}
