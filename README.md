@@ -4,7 +4,7 @@
 
 CSC3101 — Web and Network Programming
 
-SpareHub is a full-stack e-commerce platform designed to simplify the process of finding and purchasing vehicle spare parts. Customers can browse a searchable catalog, filter parts by vehicle compatibility, manage a shopping cart and place orders. An administration dashboard supports product, inventory and order management.
+SpareHub is a full-stack e-commerce platform designed to simplify the process of finding and purchasing vehicle spare parts. Customers can browse a searchable catalog, filter parts by vehicle compatibility, manage a shopping cart and place orders. Sellers can publish their own listings and review orders for their products. An administration dashboard supports account, inventory and order management.
 
 ## Project objectives
 
@@ -16,13 +16,13 @@ SpareHub is a full-stack e-commerce platform designed to simplify the process of
 
 ## Key features
 
-| Customer | Administrator |
-| --- | --- |
-| Account registration and login | Role-protected dashboard |
-| Product search and vehicle compatibility filters | Create and edit product listings |
-| Product details, pricing and stock availability | Manage prices and inventory |
-| Shopping cart and cash-on-delivery checkout | Remove unavailable listings |
-| Order history and pending-order cancellation | Update order status |
+| Customer | Seller | Administrator |
+| --- | --- | --- |
+| Account registration and login | Seller registration and required store name | Role-protected dashboard |
+| Product search and vehicle filters | Create and edit own product listings | Create, edit and remove any listing |
+| Product details and seller names | Upload product photographs, set prices and stock | Manage customer and seller accounts |
+| Shopping cart and checkout | Remove own listings | Review all customer orders |
+| Order history and pending-order cancellation | View customers and orders for own items | Update order status |
 
 ## Technology stack
 
@@ -50,7 +50,7 @@ MongoDB Atlas
   Products / Users / Orders
 ```
 
-The frontend communicates with the REST API using HTTP requests. Express validates incoming data and applies authentication and authorization middleware. Mongoose defines the data models and manages database operations. MongoDB transactions ensure that stock updates and order creation remain consistent; cancelling an eligible order restores its reserved inventory.
+The frontend communicates with the REST API using HTTP requests. Express validates incoming data and applies authentication and authorization middleware. Mongoose defines the data models and manages database operations. Product listings reference their seller, and each order line records its seller at the time of purchase. MongoDB transactions ensure that stock updates and order creation remain consistent; cancelling an eligible order restores its reserved inventory.
 
 ## Project structure
 
@@ -58,7 +58,7 @@ The frontend communicates with the REST API using HTTP requests. Express validat
 SpareHub/
 ├── public/           # Storefront, styles, scripts and image assets
 ├── models/           # Product, User and Order schemas
-├── routes/           # Authentication, catalog and order APIs
+├── routes/           # Authentication, catalog, order and account APIs
 ├── middleware/       # Authentication, authorization and error handling
 ├── scripts/          # Database initialization
 ├── tests/            # Automated tests
@@ -105,18 +105,23 @@ The initialization script inserts nine demonstration products without overwritin
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| POST | `/api/auth/register` | Register a customer |
+| POST | `/api/auth/register` | Register a customer or seller |
 | POST | `/api/auth/login` | Authenticate a user |
 | GET | `/api/auth/me` | Retrieve the current user |
 | GET | `/api/products` | Browse, search, filter and sort the catalog |
 | GET | `/api/products/filters` | Retrieve available filter values |
-| GET | `/api/products/:id` | View product details |
+| GET | `/api/products/:id` | View product details and seller |
+| GET | `/api/products/:id/image` | Retrieve an uploaded product photo |
+| GET | `/api/products/mine` | Retrieve own listings (seller) |
 | GET | `/api/products/admin` | Retrieve the full catalog (admin) |
-| POST | `/api/products` | Create a product (admin) |
-| PATCH | `/api/products/:id` | Update a product (admin) |
-| DELETE | `/api/products/:id` | Remove a listing (admin) |
+| POST | `/api/products` | Create a product (admin or seller) |
+| PATCH | `/api/products/:id` | Update a product (admin or listing owner) |
+| DELETE | `/api/products/:id` | Remove a listing (admin or listing owner) |
 | POST | `/api/orders` | Place an order |
 | GET | `/api/orders` | Retrieve authorized order records |
+| GET | `/api/orders/seller` | View orders containing own products (seller) |
+| GET | `/api/users` | List customers and sellers (admin) |
+| DELETE | `/api/users/:id` | Remove account and deactivate seller listings (admin) |
 | GET | `/api/orders/:id` | View an authorized order |
 | PATCH | `/api/orders/:id` | Update an order status (admin) |
 | DELETE | `/api/orders/:id` | Cancel an eligible order |
@@ -135,7 +140,9 @@ Database initialization has been verified on MongoDB Atlas, including successful
 ## Security and project scope
 
 - Passwords are hashed using bcrypt; authentication is managed using signed JWTs.
-- Product and order administration require administrator authorization.
+- Seller accounts can manage only their own listings and view only their items in received orders. Administrators manage all listings, customer orders and non-administrator accounts.
+- Product photos (JPG, PNG or WebP, up to 1 MB each) are validated on the server and persisted in MongoDB; ordinary catalog responses exclude image bytes.
+- Removing a seller hides their listings while preserving historical order records; administrator accounts cannot be removed through the dashboard.
 - Order prices and stock availability are validated on the server.
 - Database credentials and signing secrets are maintained outside version control.
 - The platform uses cash on delivery for academic demonstration. No card payment processing is implemented.

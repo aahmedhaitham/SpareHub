@@ -39,6 +39,10 @@ const productSchema = new mongoose.Schema(
       min: 0, validate: Number.isInteger,
     },
     active: { type: Boolean, default: true },
+    seller: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
+    hasImage: { type: Boolean, default: false },
+    imageData: { type: Buffer, select: false },
+    imageType: { type: String, enum: ['image/png','image/jpeg','image/webp'], select: false },
     image: {
       type: String,
       default: null, validate: { validator: v => !v || /^\/images\/[a-zA-Z0-9._-]+$/.test(v), message: 'Choose a local product image' },

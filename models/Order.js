@@ -10,6 +10,7 @@ const orderSchema = new mongoose.Schema(
     items: [
       {
         product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+        seller: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
         quantity: { type: Number, required: true, min: 1 },
         priceAtOrder: { type: Number, required: true, min: 0 },
         name: { type: String, required: true },

@@ -15,13 +15,19 @@ test('storefront serves new vanilla frontend and assets',async()=>{
   assert.equal((await fetch(url+'/images/alternator.jpg')).status,200);
 });
 test('protected product, order and profile APIs require a session',async()=>{
-  for(const [method,path] of [['POST','/api/products'],['PATCH','/api/products/123'],['DELETE','/api/products/123'],['GET','/api/products/admin'],['GET','/api/orders'],['POST','/api/orders'],['GET','/api/auth/me']]){
+  for(const [method,path] of [['POST','/api/products'],['PATCH','/api/products/123'],['DELETE','/api/products/123'],['GET','/api/products/admin'],['GET','/api/products/mine'],['GET','/api/orders/seller'],['GET','/api/users'],['DELETE','/api/users/123'],['GET','/api/orders'],['POST','/api/orders'],['GET','/api/auth/me']]){
     assert.equal((await fetch(url+path,{method})).status,401);
   }
 });
 test('invalid registration is rejected before querying database',async()=>{
   const res=await fetch(url+'/api/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'A',email:'wrong',password:'123'})});
   assert.equal(res.status,400);
+});
+test('invalid seller store name is rejected before querying database',async()=>{
+  for(const storeName of [undefined,'','   ','x'.repeat(81)]) {
+  const res=await fetch(url+'/api/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'A',email:'a@example.test',password:'password123',role:'seller',storeName})});
+  assert.equal(res.status,400);
+  }
 });
 test('part schema validates stock, year and local image path',()=>{
   const p=new Product({name:'Part',description:'Example',category:'Brakes',price:100,carMake:'Toyota',carModel:'Corolla',carYear:2020,stock:5,image:'/images/brake-pads.jpg'});

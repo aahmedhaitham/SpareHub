@@ -7,6 +7,7 @@ const wrap = require('../middleware/async');
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
 router.use(authenticate);
 router.post('/', wrap(async (req, res) => {
+  if (req.user.role !== 'buyer') throw fail('Use a customer account to place orders.', 403);
   const { items, shipping } = req.body;
   if (!Array.isArray(items) || !items.length || items.length > 50 || !shipping || ['name','phone','address'].some(k => typeof shipping[k] !== 'string' || !shipping[k].trim() || shipping[k].length > 250)) throw fail('Valid cart and delivery details are required');
   const quantities = new Map();
@@ -23,7 +24,7 @@ router.post('/', wrap(async (req, res) => {
     for (const [id, quantity] of quantities) {
       const part = await Product.findOneAndUpdate({ _id: id, active: true, stock: { $gte: quantity } }, { $inc: { stock: -quantity } }, { session, new: true });
       if (!part) throw fail('A part is out of stock or unavailable', 409);
-      lines.push({ product: id, quantity, name: part.name, priceAtOrder: part.price });
+      lines.push({ product: id, quantity, name: part.name, priceAtOrder: part.price, seller: part.seller });
     }
     const totalPrice = Math.round(lines.reduce((sum, line) => sum + line.quantity * line.priceAtOrder, 0) * 100) / 100;
     [order] = await Order.create([{ buyer: req.user.id, items: lines, totalPrice, shipping: { name: shipping.name.trim(), phone: shipping.phone.trim(), address: shipping.address.trim() } }], { session });
@@ -33,6 +34,14 @@ router.post('/', wrap(async (req, res) => {
 router.get('/', wrap(async (req, res) => {
   const query = req.user.role === 'admin' ? {} : { buyer: req.user.id };
   res.json(await Order.find(query).populate('buyer', 'name email').sort({ createdAt: -1 }));
+}));
+router.get('/seller', wrap(async (req, res) => {
+  if (req.user.role !== 'seller') throw fail('Seller access required', 403);
+  const orders = await Order.find({'items.seller': req.user.id}).select('items status createdAt shipping.name buyer').populate('buyer', 'name').sort({createdAt: -1});
+  res.json(orders.map(o => {
+    const items = o.items.filter(i => String(i.seller) === req.user.id).map(i => ({name: i.name, quantity: i.quantity, priceAtOrder: i.priceAtOrder}));
+    return {_id: o.id, createdAt: o.createdAt, status: o.status, customer: o.buyer?.name || o.shipping.name, items, totalPrice: Math.round(items.reduce((sum,i) => sum + i.priceAtOrder*i.quantity,0)*100)/100};
+  }));
 }));
 router.get('/:id', wrap(async (req, res) => {
   const order = await Order.findOne({ _id: req.params.id, ...(req.user.role === 'admin' ? {} : { buyer: req.user.id }) });
