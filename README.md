@@ -58,11 +58,10 @@ SpareHub/
 ├── models/           # Product, User and Order schemas
 ├── routes/           # Authentication, catalog, order and account APIs
 ├── middleware/       # Authentication, authorization and error handling
-├── scripts/          # Database initialization
-├── tests/            # Automated tests
 ├── server.js         # Express application entry point
 ├── package.json      # Dependencies and npm commands
-├── .env.example      # Environment configuration template
+├── package-lock.json # Locked dependency versions
+├── .gitignore        # Local configuration and dependencies
 └── README.md
 ```
 
@@ -73,31 +72,28 @@ SpareHub/
 ```bash
 git clone https://github.com/aahmedhaitham/SpareHub.git
 cd SpareHub
-npm ci
+npm install
 ```
 
-Create a local `.env` file using `.env.example` as a template. Configure the following environment variables:
+Create a local `.env` file in the project root. Configure the following environment variables:
 
 | Variable | Purpose |
 | --- | --- |
 | `PORT` | Local server port (default: 5000) |
 | `MONGO_URI` | MongoDB connection string for the `spareshub` database |
 | `JWT_SECRET` | Random signing secret of at least 32 characters |
-| `ADMIN_EMAIL` | Initial administrator email |
-| `ADMIN_PASSWORD` | Strong administrator password of at least 12 characters |
 
 Ensure the connecting network is authorized in MongoDB Atlas. Special characters in database passwords must be URL-encoded in the connection string.
 
-Initialize the sample catalog and administrator, then start the application:
+Connect to the existing SpareHub database, which contains the catalog and administrator account. Obtain authorized connection details from the project team. For a new empty database, an administrator and initial catalog must be provisioned separately.
+
+Start the application:
 
 ```bash
-npm run seed
 npm start
 ```
 
 The application is available at **http://localhost:5000**. Express serves both the frontend and backend. The database status endpoint is **http://localhost:5000/api/health**.
-
-The initialization script inserts nine demonstration products without overwriting existing catalog prices or stock, and creates the initial administrator if the configured email is unused.
 
 ## REST API
 
@@ -124,16 +120,6 @@ The initialization script inserts nine demonstration products without overwritin
 | PATCH | `/api/orders/:id` | Update an order status (admin) |
 | DELETE | `/api/orders/:id` | Cancel an eligible order |
 | GET | `/api/health` | Check database connectivity |
-
-## Testing
-
-```bash
-npm test
-```
-
-The test suite covers storefront availability, protected routes, request validation, Mongoose schema validation and database health reporting. An optional integration test can be run with `MONGO_TEST_URI`, pointing to a disposable replica-set test environment that permits creation and deletion of a uniquely named test database.
-
-Database initialization has been verified on MongoDB Atlas, including successful creation of the product catalog and administrator record.
 
 ## Security and project scope
 
